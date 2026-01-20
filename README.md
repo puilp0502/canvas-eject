@@ -1,4 +1,17 @@
-# canvas-eject
+<h1 align="center">
+canvas-eject
+</h1>
 
-Convert ChatGPT Canvas into standalone JS Project
+> Convert ChatGPT Canvas into a standalone JS Project
 
+# Installation
+
+We recommend using pipx to install `canvas-eject`:
+```
+pipx install canvas-eject
+```
+
+# Usage
+Simply run canvas-eject with the Canvas URL as the only argument:
+```
+canvas-eject 
