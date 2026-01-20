@@ -4,13 +4,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-from create_project import (
+from .create_project import (
     ReactRouterSetup,
     fancy_print,
     resolve_project_name,
     show_banner,
 )
-from extract_canvas_content import extract_canvas_content
+from .extract_canvas_content import extract_canvas_content
 
 
 def _ensure_required_commands():
