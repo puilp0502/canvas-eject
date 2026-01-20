@@ -14,4 +14,11 @@ pipx install canvas-eject
 # Usage
 Simply run canvas-eject with the Canvas URL as the only argument:
 ```
-canvas-eject 
+canvas-eject https://chatgpt.com/canvas/shared/[canvas-id]
+```
+
+It also accepts a plain .jsx file as its argument:
+```
+canvas-eject utf8-visualizer.jsx
+```
+
