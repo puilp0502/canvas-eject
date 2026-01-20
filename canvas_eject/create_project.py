@@ -180,7 +180,6 @@ class ReactRouterSetup:
                 cwd=cwd, 
                 check=True, 
             )
-            print(command, result.returncode)
             return result
         except subprocess.CalledProcessError as e:
             fancy_print(f"❌ Command failed: {' '.join(command)}", style="red")
