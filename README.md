@@ -2,8 +2,9 @@
 canvas-eject
 </h1>
 
-> Convert ChatGPT Canvas into a standalone JS Project
+> Convert ChatGPT Canvas into a standalone react-router project
 
+![canvas-eject demo](./demo.gif)
 # Installation
 
 We recommend using pipx to install `canvas-eject`:
