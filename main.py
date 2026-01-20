@@ -37,17 +37,34 @@ def _write_canvas_to_temp_jsx(content: str) -> Path:
     return Path(temp_file.name)
 
 
+def _load_jsx_from_input(input_value: str) -> tuple[Path, bool]:
+    if input_value.startswith("http://") or input_value.startswith("https://"):
+        try:
+            canvas_content = extract_canvas_content(input_value)
+        except Exception:
+            fancy_print("❌ Failed to fetch or parse canvas content", style="red")
+            sys.exit(1)
+        return _write_canvas_to_temp_jsx(canvas_content), True
+
+    input_path = Path(input_value)
+    if not input_path.exists():
+        fancy_print(f"❌ JSX file not found: {input_value}", style="red")
+        sys.exit(1)
+    return input_path, False
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Create a React Router project from a ChatGPT Canvas URL",
+        description="Create a React Router project from a canvas URL or a local JSX file",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
   %(prog)s https://chatgpt.com/canvas/shared/abc123
   %(prog)s https://chatgpt.com/canvas/shared/abc123 -n my-app
+  %(prog)s ./component.jsx -n my-app
         """,
     )
-    parser.add_argument("canvas_url", help="ChatGPT shared canvas URL")
+    parser.add_argument("input", help="Canvas URL or local .jsx file")
     parser.add_argument(
         "-n",
         "--name",
@@ -59,13 +76,7 @@ Examples:
     show_banner()
     _ensure_required_commands()
 
-    try:
-        canvas_content = extract_canvas_content(args.canvas_url)
-    except Exception:
-        fancy_print("❌ Failed to fetch or parse canvas content", style="red")
-        sys.exit(1)
-
-    jsx_path = _write_canvas_to_temp_jsx(canvas_content)
+    jsx_path, is_temp = _load_jsx_from_input(args.input)
     try:
         project_name = resolve_project_name(args.name, jsx_path)
 
@@ -75,7 +86,7 @@ Examples:
         setup = ReactRouterSetup(project_name, str(jsx_path))
         setup.setup_project()
     finally:
-        if jsx_path.exists():
+        if is_temp and jsx_path.exists():
             jsx_path.unlink()
 
 
