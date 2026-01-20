@@ -36,8 +36,7 @@ def unfurl_encoded_object(jumbo: list, encoded_object: dict) -> dict:
     return decoded
 
 
-def main():
-    url = sys.argv[1]
+def extract_canvas_content(url: str):
     if not _CANVAS_URL_PATTERN.match(url):
         print(f"Error: Provided URL {url} is not a ChatGPT shared canvas")
         raise ValueError
@@ -46,8 +45,9 @@ def main():
     request_id = events.index("routes/canvas.shared.$sharedTextdocId")
     encoded_response = events[request_id + 1]
     decoded_response = unfurl_encoded_object(events, encoded_response)
-    print(decoded_response["content"])
+    return decoded_response["content"]
 
 
 if __name__ == "__main__":
-    main()
+    print(extract_canvas_content(sys.argv[1]))
+
