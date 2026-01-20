@@ -138,6 +138,28 @@ def get_project_name_interactively(jsx_file_path: Path) -> str:
             fancy_print("❌ Invalid project name. Please follow the naming rules above.", style="red")
 
 
+def resolve_project_name(name: Optional[str], jsx_file_path: Path) -> str:
+    """Resolve and validate a project name, handling collisions interactively."""
+    if name:
+        project_name = name
+        if not validate_project_name(project_name):
+            fancy_print(f"❌ Invalid project name: {project_name}", style="red")
+            fancy_print(
+                "Project names must be lowercase, use hyphens instead of spaces, and contain no special characters.",
+                style="yellow",
+            )
+            sys.exit(1)
+
+        if Path(project_name).exists():
+            fancy_print(f"⚠️  Directory '{project_name}' already exists!", style="yellow")
+            if not fancy_confirm("Do you want to overwrite it?", default=False):
+                fancy_print("Aborted.", style="dim")
+                sys.exit(0)
+        return project_name
+
+    return get_project_name_interactively(jsx_file_path)
+
+
 class ReactRouterSetup:
     def __init__(self, project_name: str, jsx_file_path: str):
         self.project_name = project_name
@@ -356,83 +378,3 @@ export default function Home() {
             fancy_print(f"❌ Error during setup: {e}", style="red")
             sys.exit(1)
 
-
-def main():
-    """Main entry point."""
-    import argparse
-    
-    parser = argparse.ArgumentParser(
-        description="Create a React Router project from a single JSX component",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples:
-  %(prog)s component.jsx                    # Interactive project name
-  %(prog)s component.jsx -n my-app         # Specify project name
-  %(prog)s component.jsx --name react-todo # Longer project name
-
-Note: Install 'rich' for a better experience: pip install rich
-        """
-    )
-    parser.add_argument(
-        "jsx_file", 
-        help="Path to the JSX component file"
-    )
-    parser.add_argument(
-        "-n", "--name", 
-        help="Project name (if not provided, will prompt interactively)"
-    )
-    
-    args = parser.parse_args()
-    
-    # Show banner
-    show_banner()
-    
-    # Validate JSX file exists
-    jsx_file_path = Path(args.jsx_file)
-    if not jsx_file_path.exists():
-        fancy_print(f"❌ JSX file not found: {args.jsx_file}", style="red")
-        sys.exit(1)
-    
-    # Validate requirements
-    required_commands = ["npx", "npm"]
-    missing_commands = []
-    for cmd in required_commands:
-        if shutil.which(cmd) is None:
-            missing_commands.append(cmd)
-    
-    if missing_commands:
-        fancy_print(f"❌ Required commands not found: {', '.join(missing_commands)}", style="red")
-        fancy_print("Please install Node.js and npm", style="yellow")
-        sys.exit(1)
-    
-    # Get project name (interactive or from args)
-    if args.name:
-        project_name = args.name
-        if not validate_project_name(project_name):
-            fancy_print(f"❌ Invalid project name: {project_name}", style="red")
-            fancy_print("Project names must be lowercase, use hyphens instead of spaces, and contain no special characters.", style="yellow")
-            sys.exit(1)
-        
-        # Check if directory exists
-        if Path(project_name).exists():
-            fancy_print(f"⚠️  Directory '{project_name}' already exists!", style="yellow")
-            if not fancy_confirm("Do you want to overwrite it?", default=False):
-                fancy_print("Aborted.", style="dim")
-                sys.exit(0)
-    else:
-        # Interactive mode
-        project_name = get_project_name_interactively(jsx_file_path)
-    
-    fancy_print(f"🎯 Project name: {project_name}", style="bold cyan")
-    fancy_print(f"📄 JSX file: {jsx_file_path.name}", style="bold cyan")
-    
-    if RICH_AVAILABLE:
-        console.print()
-    
-    # Setup the project
-    setup = ReactRouterSetup(project_name, str(jsx_file_path))
-    setup.setup_project()
-
-
-if __name__ == "__main__":
-    main()
